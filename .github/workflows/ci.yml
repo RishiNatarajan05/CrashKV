@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential cmake \
+            libgflags-dev libsnappy-dev zlib1g-dev libbz2-dev \
+            liblz4-dev libzstd-dev \
+            librocksdb-dev libleveldb-dev
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Python deps
+        run: pip install matplotlib pandas pyyaml
+
+      - name: Build Go orchestrator
+        run: make build || (go build -o bin/crashkv ./orchestrator/cmd/crashkv)
+
+      - name: Build C++ engine-driver
+        run: |
+          cd engine-driver && mkdir -p build && cd build && cmake .. && cmake --build . -j
+
+      - name: Unit + integration tests
+        run: go test ./orchestrator/...
+
+      - name: Integration smoke (mock engine)
+        run: ./bin/crashkv run --config experiments/integration.yaml --mock
+
+      - name: Sweep + plots (smoke)
+        run: |
+          ./bin/crashkv sweep --config experiments/durability_sweep.yaml
+          python3 analysis/summarize.py

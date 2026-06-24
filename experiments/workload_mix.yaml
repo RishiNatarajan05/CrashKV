@@ -1,0 +1,24 @@
+# Experiment 1: workload mix vs throughput, uniform vs zipfian.
+# Driven via the orchestrator with per-mix overrides at the script level
+# (analysis/plot_throughput.py expects multiple run subdirs).
+name: workload_mix
+runs_dir: runs
+use_mock_engine: true
+workload:
+  seed: 7
+  op_count: 5000
+  key_space: 1024
+  key_size: 16
+  value_size: 256
+  distribution: zipfian
+  zipfian_theta: 0.99
+  mix: mixed
+  sync_every: 100
+  sync_writes: false
+engine:
+  engine: rocksdb
+  wal_enabled: true
+  sync_writes: false
+  manual_wal_flush: false
+crash:
+  mode: none

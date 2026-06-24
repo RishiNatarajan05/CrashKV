@@ -1,0 +1,52 @@
+# The finding sweep.
+#
+# Same workload, same crash schedule, against every meaningful RocksDB
+# durability configuration. Each cell reports how many *acknowledged*
+# operations were lost after the crash, under each persistence model.
+#
+# Expected, defensible result (and the README headline):
+#   sync=true:  zero acked-ops lost across all models.
+#   sync=false: nonzero acked-ops at risk in the moments between commit
+#               and the next fsync window; CrashKV quantifies exactly
+#               how many under controlled conditions.
+#   WAL off:    everything between memtable-flushes is at risk.
+
+name: durability_sweep
+runs_dir: runs/durability_sweep
+csv: runs/durability_sweep/sweep.csv
+use_mock_engine: true
+
+workload:
+  seed: 99
+  op_count: 2000
+  key_space: 256
+  key_size: 12
+  value_size: 64
+  distribution: uniform
+  mix: write-heavy
+  sync_every: 0
+  sync_writes: false
+
+crash:
+  mode: process-kill
+  seed: 17
+  barrier_rate: 1.0
+  extra_n: 8
+
+cells:
+  - engine: rocksdb
+    wal_enabled: true
+    sync_writes: true
+    manual_wal_flush: false
+  - engine: rocksdb
+    wal_enabled: true
+    sync_writes: false
+    manual_wal_flush: false
+  - engine: rocksdb
+    wal_enabled: true
+    sync_writes: false
+    manual_wal_flush: true
+  - engine: rocksdb
+    wal_enabled: false
+    sync_writes: false
+    manual_wal_flush: false

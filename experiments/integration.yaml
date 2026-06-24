@@ -1,0 +1,25 @@
+# Fast end-to-end run used by CI / `make integration`. Mock engine, small
+# workload, one crash point, asserts zero violations under {WAL on, sync=true}.
+name: integration
+runs_dir: runs
+use_mock_engine: true
+workload:
+  seed: 1
+  op_count: 200
+  key_space: 32
+  key_size: 8
+  value_size: 16
+  distribution: uniform
+  mix: mixed
+  sync_every: 25
+  sync_writes: true
+engine:
+  engine: rocksdb
+  wal_enabled: true
+  sync_writes: true
+  manual_wal_flush: false
+crash:
+  mode: process-kill
+  seed: 42
+  barrier_rate: 0.02
+  extra_n: 0

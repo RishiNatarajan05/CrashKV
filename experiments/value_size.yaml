@@ -1,0 +1,22 @@
+# Experiment 3: value size vs write amplification + on-disk size.
+# The driver script wraps this and reruns with value_size sweep values.
+name: value_size
+runs_dir: runs
+use_mock_engine: true
+workload:
+  seed: 23
+  op_count: 4000
+  key_space: 2048
+  key_size: 16
+  value_size: 256
+  distribution: uniform
+  mix: write-heavy
+  sync_every: 100
+  sync_writes: false
+engine:
+  engine: rocksdb
+  wal_enabled: true
+  sync_writes: false
+  manual_wal_flush: false
+crash:
+  mode: none

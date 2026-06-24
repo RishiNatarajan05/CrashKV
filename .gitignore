@@ -1,0 +1,12 @@
+/bin/
+/build/
+/runs/*
+!/runs/.gitkeep
+/failures/*
+!/failures/.gitkeep
+*.csv
+*.json.gz
+.DS_Store
+__pycache__/
+*.pyc
+/engine-driver/build/

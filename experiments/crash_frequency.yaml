@@ -1,0 +1,24 @@
+# Experiment 2: crash frequency vs recovery time.
+name: crash_frequency
+runs_dir: runs
+use_mock_engine: true
+workload:
+  seed: 11
+  op_count: 3000
+  key_space: 512
+  key_size: 12
+  value_size: 128
+  distribution: uniform
+  mix: write-heavy
+  sync_every: 50
+  sync_writes: false
+engine:
+  engine: rocksdb
+  wal_enabled: true
+  sync_writes: false
+  manual_wal_flush: false
+crash:
+  mode: process-kill
+  seed: 19
+  barrier_rate: 0.5
+  extra_n: 4
